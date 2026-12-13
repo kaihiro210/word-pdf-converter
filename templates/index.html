@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ 
+    <title>文档转换器 - Word与PDF在线转换</title>
+ 
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+ 
+<body>
+ 
+<header>
+    <div class="logo">📄 DocConvert</div>
+    <nav>
+        <a href="/">首页</a>
+        <a href="#tools">转换工具</a>
+    </nav>
+</header>
+ 
+<main>
+ 
+    <section class="hero">
+        <h1>让文档转换变得简单</h1>
+ 
+        <p>
+            免费、便捷的 Word 与 PDF 在线转换工具
+        </p>
+ 
+        <div class="features">
+            <span>🔒 安全处理</span>
+            <span>⚡ 快速转换</span>
+            <span>📱 多设备支持</span>
+        </div>
+    </section>
+ 
+    <section class="converter" id="tools">
+ 
+        <div class="tabs">
+ 
+            <button class="tab active"
+                    onclick="setMode('word_to_pdf', this)">
+                Word 转 PDF
+            </button>
+ 
+            <button class="tab"
+                    onclick="setMode('pdf_to_word', this)">
+                PDF 转 Word
+            </button>
+ 
+        </div>
+ 
+        <div class="upload-box" id="dropZone">
+ 
+            <div class="upload-icon">📁</div>
+ 
+            <h2>选择需要转换的文件</h2>
+ 
+            <p id="formatTip">
+                支持 DOC、DOCX 格式
+            </p>
+ 
+            <input
+                type="file"
+                id="fileInput"
+                hidden
+                accept=".doc,.docx"
+            >
+ 
+            <button class="upload-btn"
+                    onclick="fileInput.click()">
+                选择文件
+            </button>
+ 
+            <p class="small">
+                或将文件拖拽到此处，最大支持30MB
+            </p>
+ 
+            <div id="fileName"></div>
+ 
+        </div>
+ 
+        <button class="convert-btn"
+                id="convertBtn"
+                onclick="convertFile()">
+            开始转换
+        </button>
+ 
+        <div id="status"></div>
+ 
+    </section>
+ 
+</main>
+ 
+<footer>
+    <p>© 2026 DocConvert | 简单、高效的文档转换工具</p>
+</footer>
+ 
+<script>
+ 
+let mode = "word_to_pdf";
+ 
+const fileInput = document.getElementById("fileInput");
+const dropZone = document.getElementById("dropZone");
+ 
+function setMode(type, btn) {
+ 
+    mode = type;
+ 
+    document.querySelectorAll(".tab").forEach(item => {
+        item.classList.remove("active");
+    });
+ 
+    btn.classList.add("active");
+ 
+    fileInput.value = "";
+ 
+    document.getElementById("fileName").innerText = "";
+ 
+    if (type === "word_to_pdf") {
+        fileInput.accept = ".doc,.docx";
+        document.getElementById("formatTip").innerText =
+            "支持 DOC、DOCX 格式";
+    } else {
+        fileInput.accept = ".pdf";
+        document.getElementById("formatTip").innerText =
+            "支持 PDF 格式";
+    }
+}
+ 
+fileInput.addEventListener("change", () => {
+    showFile(fileInput.files[0]);
+});
+ 
+function showFile(file) {
+ 
+    if (!file) return;
+ 
+    document.getElementById("fileName").innerText =
+        "已选择：" + file.name;
+}
+ 
+dropZone.addEventListener("dragover", e => {
+    e.preventDefault();
+    dropZone.classList.add("dragging");
+});
+ 
+dropZone.addEventListener("dragleave", () => {
+    dropZone.classList.remove("dragging");
+});
+ 
+dropZone.addEventListener("drop", e => {
+ 
+    e.preventDefault();
+ 
+    dropZone.classList.remove("dragging");
+ 
+    const file = e.dataTransfer.files[0];
+ 
+    if (!file) return;
+ 
+    const ext = file.name.split(".").pop().toLowerCase();
+ 
+    const valid = mode === "word_to_pdf"
+        ? ["doc", "docx"]
+        : ["pdf"];
+ 
+    if (!valid.includes(ext)) {
+        alert("文件格式不正确");
+        return;
+    }
+ 
+    const data = new DataTransfer();
+    data.items.add(file);
+    fileInput.files = data.files;
+ 
+    showFile(file);
+});
+ 
+async function convertFile() {
+ 
+    const file = fileInput.files[0];
+ 
+    if (!file) {
+        alert("请先选择文件");
+        return;
+    }
+ 
+    if (file.size > 30 * 1024 * 1024) {
+        alert("文件不能超过30MB");
+        return;
+    }
+ 
+    const btn = document.getElementById("convertBtn");
+    const status = document.getElementById("status");
+ 
+    btn.disabled = true;
+    btn.innerText = "正在转换...";
+    status.innerText = "文件正在处理中，请稍候";
+ 
+    const formData = new FormData();
+ 
+    formData.append("file", file);
+    formData.append("direction", mode);
+ 
+    try {
+ 
+        const response = await fetch("/convert", {
+            method: "POST",
+            body: formData
+        });
+ 
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.detail || "转换失败");
+        }
+ 
+        const blob = await response.blob();
+ 
+        const url = URL.createObjectURL(blob);
+ 
+        const a = document.createElement("a");
+ 
+        a.href = url;
+ 
+        a.download = mode === "word_to_pdf"
+            ? file.name.replace(/\.[^.]+$/, ".pdf")
+            : file.name.replace(/\.pdf$/i, ".docx");
+ 
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+ 
+        URL.revokeObjectURL(url);
+ 
+        status.innerText = "✅ 转换成功！文件已开始下载";
+ 
+    } catch (error) {
+ 
+        status.innerText = "❌ " + error.message;
+ 
+    } finally {
+ 
+        btn.disabled = false;
+        btn.innerText = "开始转换";
+ 
+    }
+}
+ 
+</script>
+ 
+</body>
+</html>
