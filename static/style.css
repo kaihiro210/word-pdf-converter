@@ -1,0 +1,184 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+ 
+body {
+    font-family: Arial, "Microsoft YaHei", sans-serif;
+    background: #f5f7fc;
+    color: #263247;
+}
+ 
+header {
+    height: 70px;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10%;
+    box-shadow: 0 2px 10px #00000008;
+}
+ 
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    color: #3867ed;
+}
+ 
+nav a {
+    text-decoration: none;
+    color: #555;
+    margin-left: 25px;
+}
+ 
+.hero {
+    text-align: center;
+    padding: 75px 20px 45px;
+}
+ 
+.hero h1 {
+    font-size: 38px;
+    margin-bottom: 18px;
+}
+ 
+.hero p {
+    color: #778196;
+    font-size: 17px;
+}
+ 
+.features {
+    margin-top: 25px;
+}
+ 
+.features span {
+    margin: 0 12px;
+    color: #667085;
+}
+ 
+.converter {
+    max-width: 700px;
+    margin: 20px auto 80px;
+    padding: 30px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 10px 35px #26324712;
+}
+ 
+.tabs {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+ 
+.tab {
+    flex: 1;
+    padding: 15px;
+    border: none;
+    background: #f1f3f8;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+}
+ 
+.tab.active {
+    background: #3867ed;
+    color: white;
+}
+ 
+.upload-box {
+    border: 2px dashed #cbd5e8;
+    border-radius: 12px;
+    padding: 45px 20px;
+    text-align: center;
+    transition: .2s;
+}
+ 
+.upload-box.dragging {
+    border-color: #3867ed;
+    background: #f0f5ff;
+}
+ 
+.upload-icon {
+    font-size: 45px;
+    margin-bottom: 15px;
+}
+ 
+.upload-box h2 {
+    font-size: 21px;
+    margin-bottom: 12px;
+}
+ 
+.upload-box p {
+    color: #8490a5;
+    margin: 12px 0;
+}
+ 
+.upload-btn {
+    background: #3867ed;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 12px 30px;
+    cursor: pointer;
+    margin-top: 15px;
+}
+ 
+.small {
+    font-size: 13px;
+}
+ 
+#fileName {
+    margin-top: 20px;
+    color: #3867ed;
+    word-break: break-all;
+}
+ 
+.convert-btn {
+    width: 100%;
+    padding: 16px;
+    background: #3867ed;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 17px;
+    margin-top: 25px;
+    cursor: pointer;
+}
+ 
+.convert-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+ 
+#status {
+    text-align: center;
+    margin-top: 20px;
+    color: #3867ed;
+}
+ 
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #999;
+}
+ 
+@media(max-width: 600px) {
+    header {
+        padding: 0 5%;
+    }
+ 
+    .hero h1 {
+        font-size: 28px;
+    }
+ 
+    .converter {
+        margin: 15px;
+        padding: 20px;
+    }
+ 
+    .features span {
+        display: inline-block;
+        margin: 8px;
+    }
+}
